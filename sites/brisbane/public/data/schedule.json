@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "siteId": "brisbane",
-  "generatedAt": "2026-11-23T02:27:36.006Z",
+  "generatedAt": "2026-11-30T02:27:22.926Z",
   "source": {
     "publisher": "Brisbane City Council",
     "url": "https://data.brisbane.qld.gov.au/explore/dataset/kerbside-large-item-collection-schedule/",
@@ -216,7 +216,10 @@
     {
       "id": "carseldine",
       "name": "Carseldine",
-      "nextCollectionId": "2026-11-23"
+      "lastCollection": {
+        "startsOn": "2026-11-23",
+        "putOutFrom": "2026-11-21"
+      }
     },
     {
       "id": "chandler",
@@ -242,12 +245,18 @@
     {
       "id": "chermside",
       "name": "Chermside",
-      "nextCollectionId": "2026-11-23"
+      "lastCollection": {
+        "startsOn": "2026-11-23",
+        "putOutFrom": "2026-11-21"
+      }
     },
     {
       "id": "chermside-west",
       "name": "Chermside West",
-      "nextCollectionId": "2026-11-23"
+      "lastCollection": {
+        "startsOn": "2026-11-23",
+        "putOutFrom": "2026-11-21"
+      }
     },
     {
       "id": "chuwar",
@@ -1191,25 +1200,6 @@
     }
   ],
   "collections": [
-    {
-      "id": "2026-11-23",
-      "startsOn": "2026-11-23",
-      "putOutFrom": "2026-11-21",
-      "areas": [
-        {
-          "id": "carseldine",
-          "name": "Carseldine"
-        },
-        {
-          "id": "chermside",
-          "name": "Chermside"
-        },
-        {
-          "id": "chermside-west",
-          "name": "Chermside West"
-        }
-      ]
-    },
     {
       "id": "2026-11-30",
       "startsOn": "2026-11-30",
