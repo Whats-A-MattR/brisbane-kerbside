@@ -1,3 +1,4 @@
+import { scheduleDay } from '../src/featured-collection.mjs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -9,7 +10,8 @@ const site = JSON.parse(await readFile(resolve(appDir, 'sites/master/site.json')
 const registrySite = await assertRegisteredSite('master');
 const outputDir = resolve(appDir, 'dist/master');
 const serverDir = resolve(outputDir, 'server');
-const data = await masterData();
+const renderedDay = scheduleDay();
+const data = await masterData(renderedDay);
 const adsenseClient = process.env.VITE_ADSENSE_CLIENT?.trim();
 const analyticsMeasurementId = registrySite.analyticsEnabled
   ? process.env.VITE_GA_MEASUREMENT_ID?.trim() || site.analytics?.measurementId?.trim()
@@ -246,7 +248,8 @@ for (const route of routes) {
   const url = `${site.siteUrl}${details.path}`;
   const html = template
     .replace('<!--analytics-head-->', analyticsHead)
-    .replace('<!--app-html-->', serverEntry.render(data, route))
+    .replace('<!--app-html-->', serverEntry.render(data, route, renderedDay))
+    .replace('__SCHEDULE_DAY__', renderedDay)
     .replace('<!--data-json-->', dataJson)
     .replace('<!--route-json-->', JSON.stringify(route))
     .replace('<!--structured-data-->', `<script type="application/ld+json">${structuredData(route, details)}</script>`)

@@ -19,7 +19,7 @@ const route = JSON.parse(routeElement.textContent) as Route;
 
 const app = (
   <StrictMode>
-    <App schedule={schedule} route={route} />
+    <App schedule={schedule} route={route} renderedDay={root.childElementCount ? routeElement.dataset.scheduleDay : undefined} />
   </StrictMode>
 );
 
