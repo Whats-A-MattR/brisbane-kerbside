@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { featuredSummary } from '../../src/featured-collection.mjs';
 import { withLoganNoticeAreas } from './logan-notice-areas.mjs';
 import { appDir, councilSites } from './site-registry.mjs';
 
@@ -70,7 +71,7 @@ async function bookingCouncils() {
   });
 }
 
-export async function masterData() {
+export async function masterData(renderedDay) {
   const scheduledCouncils = await Promise.all((await councilSites()).map(async (registryEntry) => {
     const siteDir = resolve(appDir, 'sites', registryEntry.id);
     const config = JSON.parse(await readFile(resolve(siteDir, 'site.json'), 'utf8'));
@@ -93,7 +94,6 @@ export async function masterData() {
       ...(collection.putOutFrom ? { putOutFrom: collection.putOutFrom } : {}),
       areas: collection.areas,
     }));
-    const firstCollection = schedule.collections[0];
 
     return {
       id: registryEntry.id,
@@ -114,11 +114,7 @@ export async function masterData() {
       collections,
       collectionCount: schedule.collections.length,
       generatedAt: schedule.generatedAt,
-      nextCollection: firstCollection ? {
-        startsOn: firstCollection.startsOn,
-        ...(firstCollection.endsOn ? { endsOn: firstCollection.endsOn } : {}),
-        areas: firstCollection.areas.map((area) => area.name),
-      } : null,
+      nextCollection: featuredSummary(collections, renderedDay),
       links: {
         officialCalendar: config.links.officialCalendar,
         acceptedItems: config.links.acceptedItems,

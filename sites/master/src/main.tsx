@@ -18,6 +18,7 @@ const app = (
     <App
       data={JSON.parse(dataElement.textContent) as MasterData}
       route={JSON.parse(routeElement.textContent) as MasterRoute}
+      renderedDay={root.childElementCount ? routeElement.dataset.scheduleDay : undefined}
     />
   </StrictMode>
 );

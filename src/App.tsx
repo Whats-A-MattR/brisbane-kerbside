@@ -4,6 +4,8 @@ import { MdClose, MdMenu, MdSearch } from 'react-icons/md';
 import { AdStrip } from './AdStrip';
 import { trackEvent } from './analytics';
 import { BackToTop } from './BackToTop';
+import { featuredCollection } from './featured-collection.mjs';
+import { useScheduleDay } from './use-schedule-day';
 import { formatCollectionDate, formatGeneratedAt } from './date';
 import { AboutPage, GuidePage, PrivacyPage } from '@site/editorial-pages';
 import { CollectionMap } from './Map';
@@ -24,6 +26,7 @@ import type { AreaDirectoryEntry, Collection, CollectionArea, Route, Schedule } 
 type AppProps = {
   schedule: Schedule;
   route: Route;
+  renderedDay?: string;
 };
 
 type SuburbOption = CollectionArea & {
@@ -272,8 +275,13 @@ function HistoricalAreaFacts({ area }: { area: AreaDirectoryEntry }) {
   );
 }
 
-export function App({ schedule, route }: AppProps) {
-  const routeCollections = collectionsForRoute(schedule, route);
+export function App({ schedule, route, renderedDay }: AppProps) {
+  const today = useScheduleDay(renderedDay, siteConfig.timeZone);
+  const featured = route.type === 'home' ? featuredCollection(schedule.collections, today) : undefined;
+  const collections = collectionsForRoute(schedule, route);
+  const routeCollections = featured
+    ? [...collections.filter((item) => item.startsOn >= featured.startsOn), ...collections.filter((item) => item.startsOn < featured.startsOn)]
+    : collections;
   const routeArea = route.type === 'area' ? schedule.areaDirectory?.find((item) => item.id === route.id) : undefined;
   const historicalCollection: Collection | undefined = routeArea?.lastCollection && routeCollections.length === 0
     ? {
@@ -284,7 +292,7 @@ export function App({ schedule, route }: AppProps) {
         areas: [{ id: routeArea.id, name: routeArea.name, ...(routeArea.note ? { note: routeArea.note } : {}) }],
       }
     : undefined;
-  const [selectedId, setSelectedId] = useState(routeCollections[0]?.id ?? schedule.collections[0]?.id ?? '');
+  const [manualSelection, setSelectedId] = useState<string>();
   const [menuOpen, setMenuOpen] = useState(false);
   const [suburbQuery, setSuburbQuery] = useState('');
   const suburbs = useMemo(() => suburbOptions(schedule), [schedule]);
@@ -292,7 +300,9 @@ export function App({ schedule, route }: AppProps) {
     () => route.type === 'home' ? schedule.collections.map((collection) => collection.id) : [],
     [route.type, schedule.collections],
   );
-  const selected = routeCollections.find((item) => item.id === selectedId) ?? routeCollections[0] ?? historicalCollection ?? schedule.collections[0];
+  const selected = routeCollections.find((item) => item.id === manualSelection)
+    ?? (route.type === 'home' ? featured : routeCollections[0] ?? historicalCollection ?? schedule.collections[0]);
+  const selectedId = selected?.id;
   const copy = routeCopy(route, routeCollections, schedule);
 
   useEffect(() => {
@@ -313,7 +323,7 @@ export function App({ schedule, route }: AppProps) {
   }, [menuOpen]);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen || !selectedId) return;
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(`sheet-collection-${selectedId}`)?.scrollIntoView({
         block: 'center',
@@ -346,6 +356,7 @@ export function App({ schedule, route }: AppProps) {
         <p className="eyebrow">{siteConfig.placeName} kerbside</p>
         <h1>No upcoming collections are published yet.</h1>
         <p>Check back after {siteConfig.councilName} updates its schedule.</p>
+        <p><a href={COUNCIL_CALENDAR_URL}>Check the official Council schedule ↗</a></p>
       </main>
     );
   }
@@ -462,7 +473,7 @@ export function App({ schedule, route }: AppProps) {
         ) : (
           <>
             <div className="list-heading">
-              <h2>{route.type === 'home' ? 'Upcoming dates' : 'Published schedule'}</h2>
+              <h2>{route.type === 'home' ? 'Published dates' : 'Published schedule'}</h2>
               <span>{routeCollections.length} {routeCollections.length === 1 ? siteConfig.schedule.singular : siteConfig.schedule.plural}</span>
             </div>
 

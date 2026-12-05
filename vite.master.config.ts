@@ -29,14 +29,13 @@ function loadMasterData() {
       ...(collection.putOutFrom ? { putOutFrom: collection.putOutFrom } : {}),
       areas: collection.areas,
     }));
-    const first = schedule.collections[0];
     return {
       id: entry.id, label: entry.label, councilName: config.councilName, placeName: config.placeName,
       serviceModel: 'scheduled', siteUrl: config.siteUrl, actionUrl: config.siteUrl,
       serviceName: config.serviceName, serviceDetails: null, center: config.map.center,
       scheduleLabel: config.schedule.plural, areaLabel: config.area.plural, areaRouteSegment: config.area.routeSegment, areas, areaDetails, collections,
       collectionCount: schedule.collections.length, generatedAt: schedule.generatedAt,
-      nextCollection: first ? { startsOn: first.startsOn, ...(first.endsOn ? { endsOn: first.endsOn } : {}), areas: first.areas.map((area: { name: string }) => area.name) } : null,
+      nextCollection: null,
       links: { officialCalendar: config.links.officialCalendar, acceptedItems: config.links.acceptedItems, booking: null, areaSource: schedule.source.url },
       source: { publisher: schedule.source.publisher, url: schedule.source.url, licence: schedule.source.licence ?? null },
     };

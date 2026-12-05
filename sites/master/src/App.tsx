@@ -1,5 +1,7 @@
 import { hasLoganAreaAdvisory, hasLoganStormNotice, LoganStormNotice } from '../../logan/StormNotice';
 import { useEffect, useMemo, useState } from 'react';
+import { featuredSummary } from '../../../src/featured-collection.mjs';
+import { useScheduleDay } from '../../../src/use-schedule-day';
 import masterSite from '../site.json';
 import type { MasterCouncil, MasterData, MasterRoute } from './types';
 
@@ -453,7 +455,7 @@ function CouncilPage({ council }: { council: MasterCouncil }) {
       </section>
       <section className="route-directory" aria-labelledby="collection-directory-title">
         <p className="eyebrow">Published schedule</p>
-        <h2 id="collection-directory-title">Upcoming {council.scheduleLabel}</h2>
+        <h2 id="collection-directory-title">Published {council.scheduleLabel}</h2>
         <div className="link-grid link-grid--dates">
           {council.collections.map((collection) => (
             <a key={collection.id} href={collectionPath(council.id, collection.id)}>
@@ -654,7 +656,14 @@ function PrivacyPage() {
   );
 }
 
-export function App({ data, route }: { data: MasterData; route: MasterRoute }) {
+export function App({ data: snapshot, route, renderedDay }: { data: MasterData; route: MasterRoute; renderedDay?: string }) {
+  const today = useScheduleDay(renderedDay, 'Australia/Brisbane');
+  const data = useMemo(() => ({
+    ...snapshot,
+    councils: snapshot.councils.map((council) => ({
+      ...council, nextCollection: featuredSummary(council.collections, today),
+    })),
+  }), [snapshot, today]);
   const councilId = route.type === 'council' ? route.id : route.type === 'area' || route.type === 'collection' ? route.councilId : undefined;
   const council = data.councils.find((item) => item.id === councilId);
   return (
